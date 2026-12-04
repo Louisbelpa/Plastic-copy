@@ -28,9 +28,10 @@ struct VersionsView: View {
             ForEach(visible) { v in
                 NavigationLink(value: ReleaseRoute(id: v.id)) {
                     RecordRow(image: v.thumb,
-                              title: [v.catno, v.label].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                              title: v.label ?? v.title,
                               subtitle: v.format ?? "",
-                              detail: [v.country, v.released].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                              detail: [v.country, v.released].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                              catno: v.catno ?? "")
                 }
             }
             if page <= pages && filter.isEmpty {
@@ -39,6 +40,7 @@ struct VersionsView: View {
             }
         }
         .listStyle(.plain)
+        .paperBackground()
         .navigationTitle("Éditions")
         .searchable(text: $filter, prompt: "N° de catalogue, pays, format…")
     }

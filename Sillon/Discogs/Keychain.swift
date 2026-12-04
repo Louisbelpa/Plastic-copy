@@ -4,10 +4,8 @@ import Security
 /// Stockage sécurisé du token personnel Discogs.
 enum Keychain {
     private static let service = "app.sillon.discogs"
-    private static let account = "token"
-
-    static func save(_ value: String) {
-        delete()
+    static func save(_ value: String, account: String = "token") {
+        delete(account: account)
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -18,7 +16,7 @@ enum Keychain {
         SecItemAdd(query as CFDictionary, nil)
     }
 
-    static func read() -> String? {
+    static func read(account: String = "token") -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -32,7 +30,7 @@ enum Keychain {
         return String(data: data, encoding: .utf8)
     }
 
-    static func delete() {
+    static func delete(account: String = "token") {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

@@ -101,6 +101,38 @@ final class SyncService {
             lastSync = .now
         } catch {
             lastError = error.localizedDescription
+            return
+        }
+        isSyncing = false
+        await refreshWishlistPrices(context: context)
+    }
+
+    // MARK: - Prix des envies
+
+    var isRefreshingPrices = false
+
+    /// Met à jour le prix le plus bas des envies, au plus une fois par jour et par disque.
+    /// Une requête par seconde environ pour rester sous la limite Discogs (60/min).
+    func refreshWishlistPrices(context: ModelContext, force: Bool = false) async {
+        guard !isRefreshingPrices else { return }
+        isRefreshingPrices = true
+        defer { isRefreshingPrices = false }
+        let currency = UserDefaults.standard.string(forKey: "currency") ?? "EUR"
+        let descriptor = FetchDescriptor<Record>(predicate: #Predicate { $0.inWishlist })
+        guard let wishes = try? context.fetch(descriptor) else { return }
+        let stale = wishes.filter { record in
+            force || record.priceCurrency != currency
+                || (record.priceUpdatedAt ?? .distantPast) < Date.now.addingTimeInterval(-86_400)
+        }
+        for record in stale {
+            guard let stats = try? await api.marketplaceStats(releaseId: record.releaseId, currency: currency) else { continue }
+            if record.priceCurrency == currency { record.previousLowestPrice = record.lowestPrice }
+            record.lowestPrice = stats.lowestPrice?.value
+            record.priceCurrency = stats.lowestPrice?.currency ?? currency
+            record.numForSale = stats.numForSale ?? 0
+            record.priceUpdatedAt = .now
+            try? context.save()
+            try? await Task.sleep(nanoseconds: 1_100_000_000)
         }
     }
 
@@ -165,6 +197,8 @@ final class SyncService {
         Keychain.delete()
         try? context.delete(model: Record.self)
         try? context.delete(model: RecordList.self)
+        try? context.delete(model: Play.self)
+        try? context.delete(model: RecentFind.self)
         try? context.save()
         collectionValue = nil
         lastSync = nil

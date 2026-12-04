@@ -7,6 +7,8 @@ struct OCRLine: Identifiable, Hashable {
     let text: String
     /// Hauteur relative du texte (0–1) : les gros caractères sont souvent l'artiste ou le titre.
     let height: CGFloat
+    /// Cadre du texte, normalisé (0–1), origine en bas à gauche (convention Vision).
+    let box: CGRect
     /// Mentions légales, vitesse, « Stereo »… : peu utiles pour la recherche.
     let isNoise: Bool
 }
@@ -27,7 +29,7 @@ enum TextRecognizerError: LocalizedError {
 
 /// Lecture du texte sur l'appareil avec le framework Vision : gratuit, illimité, hors ligne.
 enum TextRecognizer {
-    static func recognize(_ image: UIImage) async throws -> [(text: String, height: CGFloat)] {
+    static func recognize(_ image: UIImage) async throws -> [(text: String, height: CGFloat, box: CGRect)] {
         guard let cgImage = image.cgImage else { throw TextRecognizerError.invalidImage }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
         return try await withCheckedThrowingContinuation { continuation in
@@ -39,9 +41,9 @@ enum TextRecognizer {
                 let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation)
                 do {
                     try handler.perform([request])
-                    let lines = (request.results ?? []).compactMap { observation -> (text: String, height: CGFloat)? in
+                    let lines = (request.results ?? []).compactMap { observation -> (text: String, height: CGFloat, box: CGRect)? in
                         guard let candidate = observation.topCandidates(1).first, candidate.confidence >= 0.3 else { return nil }
-                        return (candidate.string, observation.boundingBox.height)
+                        return (candidate.string, observation.boundingBox.height, observation.boundingBox)
                     }
                     continuation.resume(returning: lines)
                 } catch {
@@ -77,7 +79,7 @@ enum OCRParser {
         "℗", "©", "(p)", "(c)", "copyright", "unauthori", "side ", "face ", "33 1/3", "45 t"
     ]
 
-    static func analyze(_ raw: [(text: String, height: CGFloat)]) -> OCRAnalysis {
+    static func analyze(_ raw: [(text: String, height: CGFloat, box: CGRect)]) -> OCRAnalysis {
         var seen = Set<String>()
         var catalogNumbers: [String] = []
         var barcode: String?
@@ -94,7 +96,7 @@ enum OCRParser {
             for number in numbers where !catalogNumbers.contains(number) { catalogNumbers.append(number) }
 
             let onlyCatalog = numbers.contains { $0.caseInsensitiveCompare(text) == .orderedSame }
-            lines.append(OCRLine(text: text, height: item.height, isNoise: onlyCatalog || isNoise(text)))
+            lines.append(OCRLine(text: text, height: item.height, box: item.box, isNoise: onlyCatalog || isNoise(text)))
         }
 
         lines.sort { $0.height > $1.height }

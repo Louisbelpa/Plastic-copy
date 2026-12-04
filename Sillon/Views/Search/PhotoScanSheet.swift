@@ -34,6 +34,7 @@ struct PhotoScanSheet: View {
                     captureView
                 }
             }
+            .background(Color.papier.ignoresSafeArea())
             .navigationTitle("Lire une photo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,14 +65,17 @@ struct PhotoScanSheet: View {
     private var captureView: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "text.viewfinder")
-                .font(.system(size: 64))
-                .foregroundStyle(Color.accentColor)
+            ZStack {
+                GroovePattern(opacity: 0.12).frame(width: 150, height: 150).clipShape(Circle())
+                Image(systemName: "text.viewfinder")
+                    .font(.system(size: 56))
+                    .foregroundStyle(Color.bleu)
+            }
             VStack(spacing: 8) {
-                Text("Photographie la pochette ou l'étiquette").font(.title3.bold())
+                Text("Photographie la pochette ou l'étiquette").font(.serif(.title3)).foregroundStyle(Color.encre)
                 Text("Le texte est lu directement sur ton iPhone, sans connexion ni limite. L'étiquette centrale donne souvent le n° de catalogue, donc l'édition exacte.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.encre2)
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal)
@@ -81,14 +85,14 @@ struct PhotoScanSheet: View {
                     Button {
                         showCamera = true
                     } label: {
-                        Label("Prendre une photo", systemImage: "camera").frame(maxWidth: .infinity).padding(.vertical, 6)
+                        Label("Prendre une photo", systemImage: "camera")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle())
                 }
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label("Choisir dans Photos", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity).padding(.vertical, 6)
+                    Label("Choisir dans Photos", systemImage: "photo.on.rectangle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(OutlineButtonStyle())
             }
             .padding(.horizontal, 32)
 
@@ -108,13 +112,11 @@ struct PhotoScanSheet: View {
     private func resultView(_ image: UIImage) -> some View {
         Form {
             Section {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxHeight: 220)
-                    .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                AnnotatedPhoto(image: image, lines: analysis?.lines ?? [],
+                               catalogNumbers: analysis?.catalogNumbers ?? [], scanning: working)
+                    .frame(height: 240)
                     .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
             }
 
             if working {
@@ -143,12 +145,23 @@ struct PhotoScanSheet: View {
                     Section {
                         FlowLayout(spacing: 8) {
                             ForEach(analysis.catalogNumbers, id: \.self) { number in
-                                Chip(text: number, selected: catno == number, monospaced: true) {
+                                Button {
                                     catno = (catno == number) ? nil : number
+                                } label: {
+                                    CatalogTicket(text: number, large: true)
+                                        .opacity(catno == number ? 1 : 0.45)
+                                        .overlay(alignment: .topTrailing) {
+                                            if catno == number {
+                                                Image(systemName: "checkmark.circle.fill")
+                                                    .foregroundStyle(Color.encre).background(Circle().fill(Color.carte))
+                                                    .offset(x: 6, y: -6)
+                                            }
+                                        }
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 6)
                     } header: {
                         Text("N° de catalogue détecté")
                     } footer: {
@@ -181,9 +194,8 @@ struct PhotoScanSheet: View {
                         dismiss()
                     } label: {
                         Label("Chercher sur Discogs", systemImage: "magnifyingglass")
-                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty && catno == nil)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
@@ -194,6 +206,8 @@ struct PhotoScanSheet: View {
                 Button("Reprendre une photo") { reset() }
             }
         }
+        .paperBackground()
+        .sensoryFeedback(.success, trigger: catno)
     }
 
     // MARK: - Logique
@@ -252,8 +266,8 @@ private struct Chip: View {
                 .lineLimit(2)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .foregroundStyle(selected ? Color.white : (dimmed ? Color.secondary : Color.primary))
-                .background(selected ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+                .foregroundStyle(selected ? Color.papier : (dimmed ? Color.encre3 : Color.encre))
+                .background(selected ? Color.encre : Color.creux, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -325,5 +339,67 @@ struct CameraPicker: UIViewControllerRepresentable {
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             parent.dismiss()
         }
+    }
+}
+
+/// Photo avec les zones de texte lues encadrées : bleu pour le n° de catalogue, jaune pour le reste.
+struct AnnotatedPhoto: View {
+    let image: UIImage
+    let lines: [OCRLine]
+    let catalogNumbers: [String]
+    let scanning: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let fitted = fittedRect(in: geo.size)
+            ZStack(alignment: .topLeading) {
+                Color.black
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                ForEach(lines) { line in
+                    let isCode = catalogNumbers.contains { line.text.uppercased().contains($0) }
+                    let rect = CGRect(x: fitted.minX + line.box.minX * fitted.width,
+                                      y: fitted.minY + (1 - line.box.maxY) * fitted.height,
+                                      width: line.box.width * fitted.width,
+                                      height: line.box.height * fitted.height)
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(isCode ? Color.bleu : Color.jaune, lineWidth: isCode ? 2.5 : 1.5)
+                        .background(RoundedRectangle(cornerRadius: 3).fill((isCode ? Color.bleu : Color.jaune).opacity(0.15)))
+                        .frame(width: rect.width + 6, height: rect.height + 6)
+                        .offset(x: rect.minX - 3, y: rect.minY - 3)
+                        .transition(.opacity)
+                }
+                if scanning {
+                    ScanLine(height: geo.size.height).frame(width: geo.size.width)
+                }
+            }
+            .animation(.easeOut(duration: 0.3), value: lines.count)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Rectangle occupé par l'image en « aspect fit ».
+    private func fittedRect(in size: CGSize) -> CGRect {
+        guard image.size.width > 0, image.size.height > 0 else { return CGRect(origin: .zero, size: size) }
+        let scale = min(size.width / image.size.width, size.height / image.size.height)
+        let w = image.size.width * scale, h = image.size.height * scale
+        return CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)
+    }
+}
+
+private struct ScanLine: View {
+    let height: CGFloat
+    @State private var down = false
+
+    var body: some View {
+        LinearGradient(colors: [Color.jaune.opacity(0), Color.jaune.opacity(0.9), Color.jaune.opacity(0)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 24)
+            .offset(y: down ? height - 24 : 0)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { down = true }
+            }
     }
 }

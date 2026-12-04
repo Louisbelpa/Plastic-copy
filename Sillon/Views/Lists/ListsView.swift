@@ -6,43 +6,46 @@ struct ListsView: View {
     @Environment(\.modelContext) private var context
     @State private var showNew = false
     @State private var newName = ""
+    @State private var toDelete: RecordList?
 
     var body: some View {
         NavigationStack {
-            Group {
+            ScrollView {
                 if lists.isEmpty {
-                    ContentUnavailableView {
-                        Label("Aucune liste", systemImage: "list.bullet.rectangle")
-                    } description: {
-                        Text("Regroupe tes disques comme tu veux : « Dimanche matin », « Pressages originaux », « À prêter »…")
-                    } actions: {
-                        Button("Créer une liste") { showNew = true }.buttonStyle(.borderedProminent)
-                    }
-                } else {
-                    List {
-                        ForEach(lists) { list in
-                            NavigationLink(value: list) {
-                                HStack(spacing: 12) {
-                                    ListMosaic(records: Array(list.records.prefix(4)))
-                                        .frame(width: 56, height: 56)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(list.name).font(.headline)
-                                        Text("\(list.records.count) disque\(list.records.count > 1 ? "s" : "")")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
+                    EmptyStateView(title: "Aucune liste", systemImage: "list.bullet.rectangle",
+                                   message: "Regroupe tes disques comme tu veux : « Dimanche matin », « Pressages originaux », « À prêter »…")
+                        .padding(.top, 80)
+                }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                    ForEach(lists) { list in
+                        NavigationLink(value: list) {
+                            ListCard(list: list)
                         }
-                        .onDelete { offsets in
-                            offsets.map { lists[$0] }.forEach(delete)
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("Supprimer la liste", systemImage: "trash", role: .destructive) { toDelete = list }
                         }
                     }
                 }
+                .padding(.horizontal)
+                Button {
+                    showNew = true
+                } label: {
+                    Label("Nouvelle liste", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.bleu)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.filet, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+                }
+                .padding()
             }
+            .background(Color.papier.ignoresSafeArea())
             .navigationTitle("Listes")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showNew = true } label: { Label("Nouvelle liste", systemImage: "plus") }
+                    CircleIconButton(systemName: "plus", filled: true) { showNew = true }
                 }
             }
             .alert("Nouvelle liste", isPresented: $showNew) {
@@ -53,6 +56,12 @@ struct ListsView: View {
                     if !name.isEmpty { context.insert(RecordList(name: name)); try? context.save() }
                     newName = ""
                 }
+            }
+            .confirmationDialog("Supprimer « \(toDelete?.name ?? "") » ?", isPresented: Binding(
+                get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), titleVisibility: .visible) {
+                Button("Supprimer", role: .destructive) { if let toDelete { delete(toDelete) } }
+            } message: {
+                Text("Les disques restent dans ta collection.")
             }
             .navigationDestination(for: RecordList.self) { ListDetailView(list: $0) }
             .withAppRoutes()
@@ -68,18 +77,39 @@ struct ListsView: View {
     }
 }
 
-struct ListMosaic: View {
-    let records: [Record]
+/// Carte de liste : trois pochettes en éventail.
+struct ListCard: View {
+    let list: RecordList
+
     var body: some View {
-        if records.count < 4 {
-            CoverView(url: records.first?.bestImage, cornerRadius: 4)
-        } else {
-            Grid(horizontalSpacing: 1, verticalSpacing: 1) {
-                GridRow { CoverView(url: records[0].thumbURL, cornerRadius: 0); CoverView(url: records[1].thumbURL, cornerRadius: 0) }
-                GridRow { CoverView(url: records[2].thumbURL, cornerRadius: 0); CoverView(url: records[3].thumbURL, cornerRadius: 0) }
+        let covers = Array(list.records.prefix(3))
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack {
+                if covers.isEmpty {
+                    CoverView(url: nil, title: list.name, artist: list.name)
+                        .frame(width: 80, height: 80)
+                }
+                ForEach(Array(covers.enumerated()), id: \.offset) { item in
+                    let index = item.offset
+                    let record = item.element
+                    let angle: Double = covers.count == 1 ? 0 : [-9.0, 9.0, 0][index]
+                    let shift: CGFloat = covers.count == 1 ? 0 : [-26, 26, 0][index]
+                    ShadowedCover(url: record.thumbURL ?? record.coverURL, title: record.title, artist: record.artist)
+                        .frame(width: 84, height: 84)
+                        .rotationEffect(.degrees(angle), anchor: .bottom)
+                        .offset(x: shift)
+                        .zIndex(index == 2 ? 3 : Double(index))
+                }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .frame(maxWidth: .infinity)
+            .frame(height: 104)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(list.name).font(.serif(.headline)).foregroundStyle(Color.encre).lineLimit(2)
+                Text("\(list.records.count) disque\(list.records.count > 1 ? "s" : "")")
+                    .font(.caption).foregroundStyle(Color.encre2)
+            }
         }
+        .card(padding: 14)
     }
 }
 
@@ -117,6 +147,7 @@ struct ListDetailView: View {
                 Text("\(list.records.count) disque\(list.records.count > 1 ? "s" : "")")
             }
         }
+        .paperBackground()
         .navigationTitle(list.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -162,12 +193,13 @@ struct AddRecordsSheet: View {
                                   detail: record.inCollection ? record.yearText : "Envie")
                         Spacer()
                         Image(systemName: selected.contains(record.releaseId) ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(selected.contains(record.releaseId) ? Color.accentColor : .secondary)
+                            .foregroundStyle(selected.contains(record.releaseId) ? Color.bleu : Color.encre3)
                     }
                 }
                 .buttonStyle(.plain)
             }
             .listStyle(.plain)
+            .paperBackground()
             .searchable(text: $search)
             .navigationTitle("Ajouter à « \(list.name) »")
             .navigationBarTitleDisplayMode(.inline)
@@ -209,9 +241,9 @@ struct ListMembershipSheet: View {
                             try? context.save()
                         } label: {
                             HStack {
-                                Text(list.name).foregroundStyle(.primary)
+                                Text(list.name).foregroundStyle(Color.encre)
                                 Spacer()
-                                if member { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+                                if member { Image(systemName: "checkmark").foregroundStyle(Color.bleu) }
                             }
                         }
                     }
@@ -232,6 +264,7 @@ struct ListMembershipSheet: View {
                     }
                 }
             }
+            .paperBackground()
             .navigationTitle("Ranger dans…")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
