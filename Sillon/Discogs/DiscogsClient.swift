@@ -89,7 +89,7 @@ final class DiscogsClient: @unchecked Sendable {
 
     // MARK: - Base de données
 
-    func search(query: String? = nil, barcode: String? = nil, page: Int = 1) async throws -> DiscogsSearchResponse {
+    func search(query: String? = nil, barcode: String? = nil, catno: String? = nil, page: Int = 1) async throws -> DiscogsSearchResponse {
         var items: [URLQueryItem] = [
             .init(name: "type", value: "release"),
             .init(name: "per_page", value: "50"),
@@ -97,6 +97,7 @@ final class DiscogsClient: @unchecked Sendable {
         ]
         if let query, !query.isEmpty { items.append(.init(name: "q", value: query)) }
         if let barcode, !barcode.isEmpty { items.append(.init(name: "barcode", value: barcode)) }
+        if let catno, !catno.isEmpty { items.append(.init(name: "catno", value: catno)) }
         return try await get("/database/search", query: items)
     }
 

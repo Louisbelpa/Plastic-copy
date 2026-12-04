@@ -190,7 +190,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Sillon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Sillon utilise la caméra pour scanner le code-barres de tes disques.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sillon utilise la caméra pour scanner le code-barres de tes disques et lire le texte des pochettes et des étiquettes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -219,7 +219,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Sillon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Sillon utilise la caméra pour scanner le code-barres de tes disques.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sillon utilise la caméra pour scanner le code-barres de tes disques et lire le texte des pochettes et des étiquettes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -7,6 +7,7 @@ Pas d'abonnement, pas de limite de scans, pas de publicité.
 
 - **Collection et envies (wantlist)** synchronisées dans les deux sens avec ton compte Discogs.
 - **Scan de code-barres** (VisionKit) : trouve l'édition exacte et ouvre directement sa fiche quand il n'y a qu'un résultat.
+- **Lecture de photo (OCR sur l'iPhone)** : photographie une pochette ou l'étiquette centrale, Sillon lit le texte et détecte le n° de catalogue (ex. « PCS 7027 », « 2C 064-04173 ») pour retrouver l'édition exacte. Gratuit, illimité, hors ligne (framework Vision d'Apple).
 - **Recherche** par artiste, titre, n° de catalogue ou matrice.
 - **Fiche disque** : pochette, titres, label et n° de catalogue, codes-barres et matrices, note de la communauté (l'ont / le veulent).
 - **Prix du marché** : prix le plus bas en vente, nombre d'offres, estimation selon l'état*, valeur basse / médiane / haute de la collection.
@@ -36,7 +37,7 @@ Sillon/
 ├── App/SillonApp.swift          Point d'entrée, onglets
 ├── Models/                      SwiftData : Record, RecordList, routes de navigation
 ├── Discogs/                     Client API, modèles JSON, trousseau (token)
-├── Services/                    Synchronisation, export CSV
+├── Services/                    Synchronisation, export CSV, lecture de texte (OCR)
 └── Views/
     ├── Library/                 Collection / envies (grille, liste, étagère)
     ├── Detail/                  Fiche disque, éditions
@@ -51,6 +52,6 @@ Sillon/
 - L'API Discogs autorise 60 requêtes/minute : la première synchro d'une grosse collection prend quelques secondes (100 disques par requête).
 - Un disque possédé en plusieurs exemplaires n'apparaît qu'une fois.
 - Les notes et listes ne sont pas envoyées sur Discogs.
-- Pas encore d'identification par photo de pochette : seul le code-barres est scanné.
+- La lecture de photo s'appuie sur le texte : une pochette sans aucun texte ne sera pas reconnue (prends alors l'étiquette ou le dos). Le texte courbé des étiquettes est parfois mal lu.
 
 Sillon n'est pas affilié à Discogs. Données fournies par l'API Discogs.
