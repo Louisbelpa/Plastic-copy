@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sillon — maquettes « Encre &amp; Sillon »</title>
+<style>
+/* ============================================================
+   Sillon — direction « Encre & Sillon »
+   Polices : sur iPhone = New York / SF Pro / SF Pro Rounded / SF Mono.
+   Ici (rendu Linux) : substituts Caladea / Inter / JetBrains Mono.
+   ============================================================ */
+:root{
+  --paper:#F5F1EA; --card:#FFFDF9; --inset:#ECE6DB; --line:#E2DACB;
+  --ink:#1A1814; --ink2:#6E675C; --ink3:#A39A8C;
+  --accent:#2B44C4; --accent-press:#22379E; --accent-tint:#E3E7FA;
+  --label:#F0B93A; --label-ink:#3A2A00; --label-tint:#FBF0D3;
+  --owned:#2F7D57; --want:#C8414B;
+  --serif:"New York","Iowan Old Style",Caladea,"Liberation Serif",serif;
+  --sans:"SF Pro Text",Inter,"Liberation Sans",sans-serif;
+  --round:"SF Pro Rounded",Inter,sans-serif;
+  --mono:"SF Mono","JetBrains Mono","DejaVu Sans Mono",monospace;
+  --shadow-cover:0 1px 1px rgba(26,24,20,.10),0 6px 14px -6px rgba(26,24,20,.35);
+  --shadow-card:0 1px 0 rgba(26,24,20,.04),0 8px 24px -14px rgba(26,24,20,.25);
+}
+.dark{
+  --paper:#121110; --card:#1C1A18; --inset:#26231F; --line:#34302A;
+  --ink:#F2EDE4; --ink2:#A59D90; --ink3:#6F685E;
+  --accent:#8C9BFF; --accent-press:#7182F5; --accent-tint:#23284A;
+  --label:#F5C451; --label-ink:#2B1F00; --label-tint:#3A3020;
+  --owned:#5BBE8B; --want:#FF6B75;
+  --shadow-cover:0 1px 1px rgba(0,0,0,.4),0 10px 22px -8px rgba(0,0,0,.8);
+  --shadow-card:0 0 0 1px rgba(255,255,255,.03);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#D9D3C8;font-family:var(--sans);color:var(--ink);padding:40px;-webkit-font-smoothing:antialiased}
+h1.page{font-family:var(--serif);font-size:44px;font-weight:700;color:#1A1814;margin-bottom:6px}
+p.page{font-size:16px;color:#5a544b;margin-bottom:30px;max-width:900px}
+.board{display:flex;flex-wrap:wrap;gap:36px}
+.item{display:flex;flex-direction:column;gap:12px}
+.cap{font-size:14px;font-weight:600;color:#3d382f;padding-left:6px}
+.cap span{font-weight:400;color:#6b655b}
+
+.phone{width:393px;height:852px;border-radius:54px;overflow:hidden;position:relative;background:var(--paper);color:var(--ink);
+  box-shadow:0 0 0 10px #141312,0 30px 60px -20px rgba(0,0,0,.45)}
+.shot .phone{box-shadow:none}
+
+/* barre d'état */
+.status{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 34px 0 46px;position:relative;z-index:5;font-weight:600;font-size:17px}
+.status .island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;background:#000;border-radius:20px}
+.status .sicons{display:flex;gap:6px;align-items:center}
+.status svg{display:block}
+.onDark .status{color:#fff}
+
+/* barre d'onglets */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(20px);border-top:.5px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px 0;z-index:6}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--ink3);width:70px}
+.tab.on{color:var(--accent)}
+.tab svg{width:26px;height:26px}
+
+.body{position:absolute;top:54px;left:0;right:0;bottom:0;overflow:hidden}
+.pad{padding:0 20px}
+.nav{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.nav .grp{display:flex;gap:10px}
+.cbtn{width:36px;height:36px;border-radius:18px;background:var(--inset);display:grid;place-items:center;color:var(--ink)}
+.cbtn svg{width:19px;height:19px}
+.cbtn.glass{background:rgba(255,255,255,.22);backdrop-filter:blur(12px);color:#fff}
+.cbtn.acc{background:var(--accent);color:#fff}
+.ltitle{font-family:var(--serif);font-weight:700;font-size:34px;letter-spacing:-.3px;line-height:1.1;padding:2px 20px 10px}
+.stitle{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.2px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.sec-h a{font-size:15px;color:var(--accent);text-decoration:none;font-weight:500}
+
+.search{height:38px;border-radius:12px;background:var(--inset);display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--ink3);font-size:16.5px}
+.search svg{width:17px;height:17px;flex:none}
+
+.chips{display:flex;gap:8px;overflow:hidden;white-space:nowrap}
+.chip{height:32px;border-radius:16px;padding:0 13px;display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:500;background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);flex:none}
+.chip small{font-family:var(--round);color:var(--ink3);font-size:12.5px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--paper);box-shadow:none}
+.chip.on small{color:color-mix(in srgb,var(--paper) 65%,transparent)}
+.seg{display:flex;background:var(--inset);border-radius:16px;padding:2px;flex:none}
+.seg div{width:36px;height:28px;border-radius:14px;display:grid;place-items:center;color:var(--ink2)}
+.seg div.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg svg{width:17px;height:17px}
+
+/* ticket n° de catalogue (élément signature) */
+.ticket{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;border-radius:7px;font-family:var(--mono);font-size:13px;font-weight:500;
+  background:var(--label-tint);color:var(--label-ink);position:relative;letter-spacing:.2px}
+.dark .ticket{color:var(--label)}
+.ticket::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--paper);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--label) 70%,transparent)}
+.ticket.big{height:44px;font-size:22px;padding:0 16px 0 12px;border-radius:10px;gap:10px;background:var(--label);color:var(--label-ink)}
+.ticket.big::before{width:9px;height:9px;border-radius:5px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;background:var(--inset);color:var(--ink2)}
+
+.btn{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}
+.btn svg{width:19px;height:19px}
+.btn.primary{background:var(--accent);color:#fff}
+.dark .btn.primary{color:#0E1030}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card)}
+
+/* pochettes fictives */
+.cv{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:1/1;box-shadow:var(--shadow-cover);background:#333}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%,rgba(0,0,0,.08));pointer-events:none}
+.cv .el{position:absolute}
+.fmt{position:absolute;right:5px;bottom:5px;z-index:2;font-family:var(--round);font-size:9.5px;font-weight:700;letter-spacing:.3px;padding:2px 5px;border-radius:5px;
+  background:rgba(20,18,16,.62);color:#fff;backdrop-filter:blur(6px)}
+
+/* motif sillons */
+.grooves{position:absolute;border-radius:50%;
+  background:repeating-radial-gradient(circle at center,transparent 0 5px,color-mix(in srgb,var(--ink) 9%,transparent) 5px 6px);pointer-events:none}
+
+/* --- écran grille --- */
+.counter{margin:4px 20px 14px;padding:16px 18px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end}
+.counter .n{font-family:var(--serif);font-size:44px;font-weight:700;line-height:.9;letter-spacing:-1px}
+.counter .n span{font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:6px}
+.counter .sub{font-size:13px;color:var(--ink2);margin-top:8px}
+.gauge{width:150px}
+.gauge .lbl{font-size:12px;color:var(--ink2);margin-bottom:6px;text-align:right}
+.gauge .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--label-tint),var(--label));position:relative}
+.gauge .bar i{position:absolute;left:46%;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ink)}
+.gauge .vals{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:6px;font-variant-numeric:tabular-nums}
+.gauge .vals b{color:var(--ink);font-weight:700;font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;padding:0 20px}
+.gi .t{font-size:13px;font-weight:600;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi .a{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.fab{position:absolute;right:18px;bottom:100px;height:52px;padding:0 20px 0 16px;border-radius:26px;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);z-index:7}
+.fab svg{width:22px;height:22px}
+
+/* --- bac --- */
+.crate{position:relative;height:430px;margin-top:-30px;perspective:900px}
+.crate .back{position:absolute;left:50%;transform-origin:bottom center}
+.crate .front{position:absolute;left:50%;top:118px;width:250px;transform:translateX(-50%) rotateX(8deg);transform-origin:bottom center;z-index:20}
+.crate .front .cv{box-shadow:0 2px 2px rgba(0,0,0,.15),0 26px 40px -18px rgba(0,0,0,.6);border-radius:5px}
+.crate .lip{position:absolute;left:28px;right:28px;bottom:0;height:96px;border-radius:6px 6px 22px 22px;z-index:30;
+  background:linear-gradient(180deg,#E7DFD1,#DCD2C1);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 24px -14px rgba(0,0,0,.4)}
+.dark .crate .lip{background:linear-gradient(180deg,#2A2621,#211E1A);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.crate .lip .hole{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:84px;height:18px;border-radius:9px;background:rgba(0,0,0,.12);box-shadow:inset 0 2px 3px rgba(0,0,0,.18)}
+.divider{position:absolute;z-index:19;left:92px;top:60px;width:46px;height:56px;border-radius:8px 8px 0 0;background:var(--accent);color:#fff;
+  font-family:var(--serif);font-weight:700;font-size:26px;display:flex;justify-content:center;padding-top:6px;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.dark .divider{color:#0E1030}
+.az{position:absolute;right:6px;top:120px;display:flex;flex-direction:column;gap:1.5px;font-size:10px;font-weight:600;color:var(--accent);font-family:var(--round);text-align:center;z-index:31}
+.az span.dim{color:var(--ink3)}
+.az span.on{background:var(--accent);color:#fff;border-radius:7px;width:16px}
+.shelf-info{text-align:center;margin-top:18px}
+.shelf-info .t{font-family:var(--serif);font-weight:600;font-size:26px}
+.shelf-info .a{font-size:17px;color:var(--ink2);margin-top:2px}
+.shelf-info .m{display:flex;gap:6px;justify-content:center;margin-top:12px}
+
+/* --- fiche --- */
+.hero{position:absolute;top:0;left:0;right:0;height:500px}
+.body > *{position:relative}
+.body > .grooves{position:absolute}
+.dcover{position:relative;width:218px;margin:4px auto 0;z-index:2}
+.dcover .cv{border-radius:6px;box-shadow:0 2px 3px rgba(0,0,0,.2),0 30px 50px -20px var(--glow,rgba(0,0,0,.6))}
+.dtitle{text-align:center;margin-top:18px;position:relative;z-index:2}
+.dtitle h2{font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:-.4px;line-height:1.05}
+.dtitle .ar{font-size:18px;color:var(--accent);font-weight:500;margin-top:4px;display:inline-flex;align-items:center;gap:2px}
+.dtitle .ar svg{width:14px;height:14px}
+.dmeta{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.actions{display:flex;gap:10px;padding:18px 20px 0}
+.actions .btn{flex:1;height:48px;font-size:16px}
+.market{margin:16px 20px 0;padding:16px 18px}
+.market .row{display:flex;justify-content:space-between;align-items:flex-end}
+.price{font-family:var(--round);font-weight:700;font-size:34px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
+.price small{font-size:18px}
+.muted{color:var(--ink2);font-size:13px}
+.ladder{display:flex;gap:6px;margin-top:14px;align-items:flex-end;height:60px}
+.ladder div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--ink2);font-weight:600;font-family:var(--round)}
+.ladder i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--label-tint)}
+.ladder div.on i{background:var(--label)}
+.ladder b{font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+.comm{display:flex;margin:12px 20px 0;padding:12px 0}
+.comm div{flex:1;text-align:center;border-left:.5px solid var(--line)}
+.comm div:first-child{border:none}
+.comm b{display:block;font-family:var(--round);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.comm span{font-size:12px;color:var(--ink2)}
+
+/* --- chercher --- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px 0}
+.tile{height:186px;border-radius:22px;padding:16px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.tile h3{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.05}
+.tile p{font-size:13px;margin-top:4px;opacity:.85}
+.tile.a{background:var(--accent);color:#fff}
+.tile.b{background:var(--label);color:var(--label-ink)}
+.tile .ill{position:absolute;top:16px;left:16px}
+.hint{margin:14px 20px 0;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.hint svg{width:22px;height:22px;color:var(--accent);flex:none}
+.hint p{font-size:14px;color:var(--ink2);line-height:1.35}
+.hrow{display:flex;gap:12px;padding:0 20px}
+.hrow .it{width:104px;flex:none}
+.recent{padding:0 20px}
+.recent div{display:flex;align-items:center;gap:10px;height:44px;border-bottom:.5px solid var(--line);font-size:16px}
+.recent svg{width:17px;height:17px;color:var(--ink3)}
+
+/* --- lecture photo (feuille) --- */
+.dim-bg{position:absolute;inset:0;background:#0d0c0b}
+.sheet{position:absolute;left:0;right:0;top:62px;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;overflow:hidden}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 0}
+.sh-nav{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0 20px}
+.photo{margin:14px 20px 0;height:250px;border-radius:20px;background:radial-gradient(circle at 50% 50%,#2a2622,#0e0d0c 75%);position:relative;overflow:hidden}
+.lbl-disc{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;
+  background:repeating-radial-gradient(circle,#141312 0 2px,#1c1a18 2px 3px)}
+.lbl-center{position:absolute;left:50%;top:50%;width:196px;height:196px;margin:-98px 0 0 -98px;border-radius:50%;background:#E9DFC8;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b241a;font-family:var(--sans);transform:rotate(-7deg)}
+.lbl-center .b1{font-weight:800;font-size:15px;letter-spacing:2px}
+.lbl-center .b2{font-size:10px;letter-spacing:1px;margin-top:3px}
+.lbl-center .spindle{width:12px;height:12px;border-radius:6px;background:#0e0d0c;margin:12px 0}
+.lbl-center .b3{font-size:10px}
+.hl{outline:2px solid var(--label);outline-offset:2px;border-radius:4px;background:rgba(240,185,58,.18);padding:0 3px;margin-top:4px}
+.hl.sel{outline-color:var(--accent);background:rgba(43,68,196,.14)}
+.scanline{position:absolute;left:0;right:0;top:80%;height:2px;background:linear-gradient(90deg,transparent,var(--label),transparent);box-shadow:0 0 18px 4px rgba(240,185,58,.5)}
+.found{margin:14px 20px 0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.found .k{font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px}
+.pill{height:34px;border-radius:17px;padding:0 13px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.on{background:var(--ink);color:var(--paper);box-shadow:none}
+.pill.m{font-family:var(--mono);font-size:13.5px}
+.pill.dim{color:var(--ink3)}
+.pill svg{width:13px;height:13px}
+
+/* --- envies --- */
+.wrow{display:flex;gap:12px;align-items:center;padding:12px;margin:0 20px 10px}
+.wrow .cv{width:64px;flex:none}
+.wrow .mid{flex:1;min-width:0}
+.wrow .t{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .a{font-size:14px;color:var(--ink2)}
+.wrow .ticket{height:22px;font-size:11.5px;margin-top:6px}
+.pt{text-align:right;flex:none}
+.pt .p{display:inline-block;background:var(--label);color:var(--label-ink);font-family:var(--round);font-weight:700;font-size:15px;padding:5px 9px;border-radius:9px;font-variant-numeric:tabular-nums}
+.pt .o{font-size:12px;color:var(--ink2);margin-top:5px}
+.pt.none .p{background:var(--inset);color:var(--ink3)}
+.newdot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--accent);margin-right:5px;vertical-align:1px}
+
+/* --- listes --- */
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 20px 0}
+.lcard{padding:14px;height:212px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.fan{position:absolute;left:0;right:0;top:16px;height:120px}
+.lcard h4{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.1}
+.lcard p{font-size:13px;color:var(--ink2);margin-top:3px}
+.lcard.new{grid-column:span 2;height:64px;flex-direction:row;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);border:none;align-items:center;justify-content:center;color:var(--accent);gap:8px;font-weight:600;font-size:15px}
+.lcard.new svg{width:30px;height:30px}
+
+/* --- onboarding --- */
+.ob-disc{position:relative;width:250px;height:250px;margin:14px auto 0}
+.ob-disc .vin{position:absolute;inset:0;border-radius:50%;background:
+  radial-gradient(circle,#151413 0 36%,transparent 36.5% 47%,rgba(0,0,0,.5) 47.3% 47.8%,transparent 48% 97%,#0c0b0a 97.5%),
+  repeating-radial-gradient(circle,#141312 0 1.6px,#2a2724 1.6px 2.6px);box-shadow:0 30px 50px -20px rgba(0,0,0,.5)}
+.ob-disc .vin::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.10) 14%,transparent 20% 60%,rgba(255,255,255,.07) 64%,transparent 70%)}
+.ob-disc .lab{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+.ob-disc .lab b{font-family:var(--serif);font-size:20px;font-weight:700}
+.ob-disc .lab i{width:9px;height:9px;border-radius:5px;background:var(--paper);margin-top:6px}
+.ob-h{font-family:var(--serif);font-weight:700;font-size:34px;line-height:1.08;letter-spacing:-.5px;padding:22px 24px 0}
+.ob-p{font-size:16px;color:var(--ink2);line-height:1.4;padding:10px 24px 0}
+.steps{margin:18px 20px 0;padding:6px 16px}
+.step{display:flex;gap:12px;align-items:center;height:46px;font-size:15px;border-bottom:.5px solid var(--line)}
+.step:last-child{border:none}
+.step b{width:24px;height:24px;border-radius:12px;background:var(--accent-tint);color:var(--accent);font-family:var(--round);font-size:13px;display:grid;place-items:center;flex:none}
+
+/* --- réglages --- */
+.prof{margin:4px 20px 0;padding:16px;display:flex;gap:14px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:27px;background:var(--accent);color:#fff;font-family:var(--serif);font-weight:700;font-size:24px;display:grid;place-items:center;flex:none}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--owned);font-weight:600;margin-top:4px}
+.sync i{width:7px;height:7px;border-radius:4px;background:var(--owned)}
+.bars{margin:12px 20px 0;padding:16px}
+.brow{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-top:9px}
+.brow span{width:78px;color:var(--ink2)}
+.brow i{height:10px;border-radius:5px;background:var(--accent)}
+.brow b{font-family:var(--round);font-size:13px;font-variant-numeric:tabular-nums}
+.group{margin:12px 20px 0;overflow:hidden}
+.gr{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-bottom:.5px solid var(--line);font-size:16px}
+.gr:last-child{border:none}
+.gr .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.gr .ic svg{width:17px;height:17px}
+.gr .v{margin-left:auto;color:var(--ink2);display:flex;align-items:center;gap:4px;font-size:15px}
+.gr .v svg{width:14px;height:14px;color:var(--ink3)}
+.foot{font-size:12.5px;color:var(--ink3);padding:10px 34px 0;line-height:1.35}
+</style>
+</head>
+<body>
+
+<!-- ============ ICÔNES SVG (équivalents SF Symbols) ============ -->
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart-f" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-lists" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="7.5" cy="14.5" r="1.1" fill="currentColor"/><path d="M10.5 9.5h6.5M10.5 14.5h6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.6" cy="8.6" r="1.4" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.4" cy="8.6" r="1.4" fill="currentColor"/><circle cx="8.6" cy="15.4" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="3.5" y="14" width="5" height="5" rx="1.2" fill="currentColor"/><path d="M11.5 7.5h9M11.5 16.5h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-crate" viewBox="0 0 24 24"><path d="M7 4.5l1.5 9M11 3.5v10M15 4.5l-1.2 9M18.5 6l-2 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.5 12.5h17v5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5z" fill="currentColor"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M9.5 6v12M13 6v12M15 6v12M18 6v12M20 6v12" stroke="currentColor" stroke-width="1.6"/><path d="M7 6v12M13 6v12M18 6v12" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-viewfinder" viewBox="0 0 24 24"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 9h9M7.5 12h9M7.5 15h5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M8 9.5H6.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16M12 14V3.5M8.5 7 12 3.5 15.5 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18.5" cy="12" r="1.9" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16.5 14c2.2 0 3.7 1.5 4.2 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-.6c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8M5 14.5A7.5 7.5 0 0 0 18.4 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5 4.5V8.5H9M19 19.5v-4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4.5 10.5h9M4.5 13.5h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 4.5v15M4.5 16 8 19.5 11.5 16M16 19.5v-15M12.5 8 16 4.5 19.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V14M13.5 4.5h6v6M19.5 4.5 11 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 16 12"><path d="M1 4.2a10.4 10.4 0 0 1 14 0M3.4 6.8a6.8 6.8 0 0 1 9.2 0M5.8 9.3a3.2 3.2 0 0 1 4.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-batt" viewBox="0 0 27 13"><rect x=".6" y=".6" width="23" height="11.8" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.3 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></symbol>
+ </defs>
+</svg>
+
+<h1 class="page">Sillon — « Encre &amp; Sillon »</h1>
+<p class="page">Proposition de direction visuelle : papier chaud, encre, bleu de pressage et jaune d'étiquette. Pochettes fictives dessinées en CSS. Polices de substitution pour le rendu (New York → Caladea, SF Pro → Inter, SF Mono → JetBrains Mono).</p>
+
+<div class="board" id="board">
+
+<!-- 1. COLLECTION GRILLE -->
+<div class="item"><div class="cap">1. Collection — grille <span>· compteur, jauge de valeur, filtres visibles</span></div>
+<div class="shot" id="s1"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"><div class="cbtn"><svg><use href="#i-dice"/></svg></div><div class="grp"><div class="cbtn"><svg><use href="#i-sort"/></svg></div><div class="cbtn"><svg><use href="#i-sliders"/></svg></div></div></div>
+    <div class="ltitle">Collection</div>
+    <div class="card counter">
+      <div class="grooves" style="width:260px;height:260px;left:-150px;top:-90px;opacity:.7"></div>
+      <div style="position:relative"><div class="n">248<span>disques</span></div><div class="sub">212 vinyles · 31 CD · 5 K7</div></div>
+      <div class="gauge"><div class="lbl">Valeur estimée</div><div class="bar"><i></i></div><div class="vals"><span>3,4 k</span><b>5 870 €</b><span>9,7 k</span></div></div>
+    </div>
+    <div class="pad"><div class="search"><svg><use href="#i-search"/></svg>Titre, artiste, label, n° de cat.</div></div>
+    <div style="display:flex;gap:8px;padding:12px 0 14px 20px;overflow:hidden">
+      <div class="seg"><div class="on"><svg><use href="#i-grid"/></svg></div><div><svg><use href="#i-list"/></svg></div><div><svg><use href="#i-crate"/></svg></div></div>
+      <div class="chips"><div class="chip on">Tout</div><div class="chip">Vinyle <small>212</small></div><div class="chip">CD <small>31</small></div><div class="chip">Jazz</div></div>
+    </div>
+    <div class="grid3" data-grid="0,1,2,3,4,5,6,7,8" data-fmt="LP,LP,2LP,7&quot;,LP,CD,LP,LP,CD"
+      data-t="Marées Lentes|Néon Fantôme|Jardin d'Hiver|Signal 77|Après la Pluie|Brume Dorée|Ligne Claire|Soleil Rouge|Nuit Blanche"
+      data-a="Les Horizons Bleus|Clara Vey|Trio Ostinato|Kubik|Odette &amp; les Ombres|Saïd Manar|Ensemble Paral|Ama Kouassi|Les Rivages"></div>
+  </div>
+  <div class="fab"><svg><use href="#i-dice"/></svg>Piocher</div>
+  <div class="tabbar" data-tab="0"></div>
+</div></div></div>
+
+<!-- 2. BAC -->
+<div class="item"><div class="cap">2. Collection — bac <span>· on feuillette, intercalaires A–Z</span></div>
+<div class="shot" id="s2"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"><div class="cbtn"><svg><use href="#i-dice"/></svg></div>
+      <div class="seg"><div><svg><use href="#i-grid"/></svg></div><div><svg><use href="#i-list"/></svg></div><div class="on"><svg><use href="#i-crate"/></svg></div></div>
+      <div class="cbtn"><svg><use href="#i-sliders"/></svg></div></div>
+    <div class="ltitle" style="padding-bottom:0">Collection</div>
+    <div style="padding:0 20px;font-size:14px;color:var(--ink2)">Trié par artiste · 248 disques</div>
+    <div class="crate" id="crate"></div>
+    <div class="shelf-info">
+      <div class="t">Marées Lentes</div>
+      <div class="a">Les Horizons Bleus</div>
+      <div class="m"><span class="tag">1974</span><span class="tag">LP</span><span class="ticket">EST 2214</span></div>
+    </div>
+    <div style="display:flex;gap:10px;padding:22px 20px 0"><div class="btn ghost" style="flex:1;height:46px;font-size:16px"><svg><use href="#i-dice"/></svg>Piocher</div><div class="btn ink" style="flex:1;height:46px;font-size:16px">Ouvrir la fiche</div></div>
+  </div>
+  <div class="tabbar" data-tab="0"></div>
+</div></div></div>
+
+<!-- 3. FICHE DISQUE -->
+<div class="item"><div class="cap">3. Fiche disque <span>· halo de la couleur dominante, marché lisible</span></div>
+<div class="shot" id="s3"><div class="phone onDark" data-fiche></div></div></div>
+
+<!-- 3b. FICHE SOMBRE -->
+<div class="item"><div class="cap">3 bis. Fiche disque — mode sombre</div>
+<div class="shot" id="s3b"><div class="phone onDark dark" data-fiche></div></div></div>
+
+<!-- 4. CHERCHER -->
+<div class="item"><div class="cap">4. Chercher <span>· deux grandes entrées, historique</span></div>
+<div class="shot" id="s4"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"></div>
+    <div class="ltitle">Chercher</div>
+    <div class="pad"><div class="search"><svg><use href="#i-search"/></svg>Artiste, album, n° de catalogue…</div></div>
+    <div class="tiles">
+      <div class="tile a">
+        <div class="ill"><svg width="64" height="64" style="color:#fff"><use href="#i-barcode"/></svg></div>
+        <div class="grooves" style="width:240px;height:240px;right:-130px;top:-120px;--ink:#fff;opacity:1"></div>
+        <h3>Scanner un<br>code-barres</h3><p>L'édition exacte, en un geste</p></div>
+      <div class="tile b">
+        <div class="ill"><svg width="60" height="60"><use href="#i-viewfinder"/></svg></div>
+        <div class="grooves" style="width:240px;height:240px;right:-130px;top:-120px;opacity:1"></div>
+        <h3>Lire une<br>photo</h3><p>Pochette, dos ou étiquette</p></div>
+    </div>
+    <div class="card hint"><svg><use href="#i-bulb"/></svg><p>Tape un n° de catalogue comme <span class="ticket" style="height:22px;font-size:12px">PCS 7027</span> ou une inscription de matrice.</p></div>
+    <div class="pad sec-h"><div class="stitle">Trouvés récemment</div><a>Tout voir</a></div>
+    <div class="hrow" data-hrow="9,10,11" data-t="Prairie|Bandes Croisées|Basse Marée" data-a="il y a 2 h · scan|hier · photo|lundi · scan"></div>
+    <div class="pad sec-h" style="margin-top:18px"><div class="stitle">Recherches</div><a>Effacer</a></div>
+    <div class="recent"><div><svg><use href="#i-clock"/></svg>Trio Ostinato</div><div><svg><use href="#i-clock"/></svg>2C 064-04173</div></div>
+  </div>
+  <div class="tabbar" data-tab="2"></div>
+</div></div></div>
+
+<!-- 5. LECTURE PHOTO -->
+<div class="item"><div class="cap">5. Lecture d'une photo <span>· le texte détecté est montré sur l'image</span></div>
+<div class="shot" id="s5"><div class="phone">
+  <div class="dim-bg"></div>
+  <div class="status" data-status style="color:#fff"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sh-nav"><div class="stitle" style="font-size:24px">Lire une photo</div><div class="cbtn"><svg><use href="#i-x"/></svg></div></div>
+    <div class="photo">
+      <div class="lbl-disc"></div>
+      <div class="lbl-center"><div class="b1 hl">ESTRAN</div><div class="b2 hl">LES HORIZONS BLEUS</div><div class="spindle"></div><div class="b3 hl">Marées Lentes</div><div class="b3 hl sel" style="font-weight:700;margin-top:4px">STEREO · EST 2214</div></div>
+      <div class="scanline"></div>
+    </div>
+    <div class="card found">
+      <div><div class="k">N° de catalogue détecté</div><span class="ticket big">EST 2214</span></div>
+      <div style="text-align:right"><div style="font-family:var(--round);font-weight:700;font-size:26px">3</div><div class="muted">éditions<br>correspondantes</div></div>
+    </div>
+    <div class="pad sec-h" style="margin-top:16px"><div class="stitle" style="font-size:18px">Texte lu</div><span class="muted">Touche pour composer la recherche</span></div>
+    <div class="pills">
+      <div class="pill on"><svg><use href="#i-check"/></svg>LES HORIZONS BLEUS</div><div class="pill on"><svg><use href="#i-check"/></svg>Marées Lentes</div>
+      <div class="pill">ESTRAN</div><div class="pill dim">STEREO</div><div class="pill m">EST 2214</div><div class="pill dim">Made in France</div>
+    </div>
+    <div class="pad" style="margin-top:16px"><div class="search" style="color:var(--ink);height:44px"><svg style="color:var(--ink3)"><use href="#i-search"/></svg>Les Horizons Bleus Marées Lentes</div></div>
+    <div class="pad" style="margin-top:12px"><div class="btn primary"><svg><use href="#i-search"/></svg>Chercher sur Discogs</div></div>
+  </div>
+</div></div></div>
+
+<!-- 6. ENVIES -->
+<div class="item"><div class="cap">6. Envies <span>· le prix devient l'information principale</span></div>
+<div class="shot" id="s6"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"><div class="cbtn"><svg><use href="#i-dice"/></svg></div><div class="grp"><div class="cbtn"><svg><use href="#i-sort"/></svg></div><div class="cbtn"><svg><use href="#i-sliders"/></svg></div></div></div>
+    <div class="ltitle">Envies</div>
+    <div style="padding:0 20px 12px;font-size:15px;color:var(--ink2)">34 disques · <b style="color:var(--ink)">12 en vente</b> · dès 9 €</div>
+    <div style="padding:0 0 14px 20px;overflow:hidden"><div class="chips"><div class="chip on">Tout</div><div class="chip">En vente <small>12</small></div><div class="chip">Moins de 20 €</div><div class="chip">Vinyle</div></div></div>
+    <div id="wish"></div>
+  </div>
+  <div class="tabbar" data-tab="1"></div>
+</div></div></div>
+
+<!-- 7. LISTES -->
+<div class="item"><div class="cap">7. Listes <span>· pochettes en éventail, couleurs de la liste</span></div>
+<div class="shot" id="s7"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"><div></div><div class="cbtn acc"><svg><use href="#i-plus"/></svg></div></div>
+    <div class="ltitle">Listes</div>
+    <div class="lgrid" id="lists"></div>
+  </div>
+  <div class="tabbar" data-tab="3"></div>
+</div></div></div>
+
+<!-- 8. RÉGLAGES -->
+<div class="item"><div class="cap">8. Réglages <span>· le profil et les chiffres d'abord</span></div>
+<div class="shot" id="s8"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="nav"></div>
+    <div class="ltitle">Réglages</div>
+    <div class="card prof"><div class="avatar">M</div><div style="flex:1"><div style="font-weight:600;font-size:18px">marine_diggs</div><div class="sync"><i></i>Synchronisé il y a 4 min</div></div><div class="cbtn"><svg><use href="#i-sync"/></svg></div></div>
+    <div class="card bars">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="stitle" style="font-size:18px">Ton bac en chiffres</div><span class="muted">248 disques</span></div>
+      <div class="brow"><span>Rock</span><i style="width:150px"></i><b>96</b></div>
+      <div class="brow"><span>Jazz</span><i style="width:104px;opacity:.8"></i><b>61</b></div>
+      <div class="brow"><span>Électronique</span><i style="width:70px;opacity:.6"></i><b>42</b></div>
+      <div class="brow"><span>Soul</span><i style="width:46px;opacity:.45"></i><b>27</b></div>
+    </div>
+    <div class="card group">
+      <div class="gr"><div class="ic" style="background:#2F7D57"><svg><use href="#i-euro"/></svg></div>Devise des prix<div class="v">EUR<svg><use href="#i-chev-r"/></svg></div></div>
+      <div class="gr"><div class="ic" style="background:#2B44C4"><svg><use href="#i-share"/></svg></div>Exporter la collection<div class="v">CSV<svg><use href="#i-chev-r"/></svg></div></div>
+      <div class="gr"><div class="ic" style="background:#C8414B"><svg><use href="#i-heart-f"/></svg></div>Exporter les envies<div class="v">CSV<svg><use href="#i-chev-r"/></svg></div></div>
+      <div class="gr"><div class="ic" style="background:#1A1814"><svg><use href="#i-ext"/></svg></div>Mon profil Discogs<div class="v"><svg><use href="#i-chev-r"/></svg></div></div>
+    </div>
+    <div class="card group"><div class="gr" style="color:var(--want);justify-content:center">Se déconnecter</div></div>
+    <div class="foot">Gratuit, sans publicité. Données fournies par Discogs ; Sillon n'est pas affilié à Discogs.</div>
+  </div>
+  <div class="tabbar" data-tab="4"></div>
+</div></div></div>
+
+<!-- 9. ONBOARDING -->
+<div class="item"><div class="cap">9. Bienvenue <span>· un disque qui tourne, trois étapes</span></div>
+<div class="shot" id="s9"><div class="phone">
+  <div class="status" data-status></div>
+  <div class="body">
+    <div class="ob-disc"><div class="vin"></div><div class="lab"><b>Sillon</b><i></i></div></div>
+    <div class="ob-h">Ta discothèque,<br>sillon par sillon.</div>
+    <div class="ob-p">Vinyles et CD synchronisés avec Discogs. Gratuit, sans abonnement, sans limite de scans.</div>
+    <div class="card steps">
+      <div class="step"><b>1</b>Connecte-toi sur discogs.com</div>
+      <div class="step"><b>2</b>Paramètres › Developers › Token</div>
+      <div class="step"><b>3</b>Colle-le ici<span style="margin-left:auto;color:var(--accent);font-weight:600;font-size:14px;display:flex;align-items:center;gap:3px">Ouvrir<svg width="14" height="14"><use href="#i-ext"/></svg></span></div>
+    </div>
+    <div class="pad" style="margin-top:14px"><div class="search" style="height:50px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)"><svg><use href="#i-lock"/></svg>Token personnel Discogs</div></div>
+    <div class="pad" style="margin-top:10px"><div class="btn primary">Se connecter</div></div>
+    <div class="foot" style="text-align:center;padding-top:10px">Le token reste dans le trousseau de ton iPhone.</div>
+  </div>
+</div></div></div>
+
+</div>
+
+<script>
+/* ---------- pochettes fictives (formes CSS, aucune vraie pochette) ---------- */
+const COVERS=[
+ {bg:'#1F3557',dom:'#1F3557',el:'<div class="el" style="left:10%;top:10%;width:44%;height:44%;border-radius:50%;background:#E5404A"></div>'},
+ {bg:'linear-gradient(135deg,#F2A160 50%,#2C4A55 50%)',dom:'#2C4A55',el:''},
+ {bg:'repeating-linear-gradient(180deg,#2A9D8F 0 9%,#F1E6CF 9% 13%)',dom:'#2A9D8F',el:''},
+ {bg:'#111',dom:'#E2562D',el:'<div class="el" style="left:25%;top:25%;width:50%;height:50%;border-radius:50%;border:3px solid #E2562D"></div><div class="el" style="left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#E2562D"></div>'},
+ {bg:'#6E5785',dom:'#6E5785',el:'<div class="el" style="left:22%;top:14%;width:40%;height:40%;border-radius:50%;background:#EDB290"></div>'},
+ {bg:'linear-gradient(135deg,#0E2A3A 50%,#F7C04A 50%)',dom:'#0E2A3A',el:''},
+ {bg:'repeating-linear-gradient(180deg,#2B3A55 0 7%,#7E95B5 7% 10%)',dom:'#2B3A55',el:''},
+ {bg:'#E07A5F',dom:'#E07A5F',el:'<div class="el" style="left:28%;top:28%;width:44%;height:44%;border-radius:50%;border:3px solid #FFF3E6"></div><div class="el" style="left:44%;top:44%;width:12%;height:12%;border-radius:50%;background:#FFF3E6"></div>'},
+ {bg:'#0B0B0B',dom:'#3a3a3a',el:'<div class="el" style="left:18%;top:12%;width:42%;height:42%;border-radius:50%;background:#D9D9D9"></div>'},
+ {bg:'linear-gradient(160deg,#5F8D4E 55%,#E8E2CF 55%)',dom:'#5F8D4E',el:''},
+ {bg:'repeating-linear-gradient(180deg,#B3122E 0 14%,#F4C430 14% 18%)',dom:'#B3122E',el:''},
+ {bg:'#1446A0',dom:'#1446A0',el:'<div class="el" style="left:15%;top:58%;width:70%;height:70%;border-radius:50%;border:4px solid #fff"></div>'},
+ {bg:'#EDE6D6',dom:'#C9BFA8',el:'<div class="el" style="left:14%;top:14%;width:30%;height:30%;background:#111"></div><div class="el" style="left:56%;top:56%;width:30%;height:30%;background:#111"></div><div class="el" style="left:56%;top:14%;width:30%;height:30%;border:3px solid #111"></div>'},
+ {bg:'radial-gradient(circle at 30% 30%,#FFB4C8,#C74B7A 70%)',dom:'#C74B7A',el:''},
+ {bg:'#264653',dom:'#264653',el:'<div class="el" style="left:0;top:40%;width:100%;height:20%;background:#E9C46A"></div>'},
+ {bg:'linear-gradient(180deg,#F4A261,#E76F51)',dom:'#E76F51',el:'<div class="el" style="left:30%;top:20%;width:40%;height:40%;border-radius:50%;background:#FFE8C2"></div>'},
+];
+const cover=(i,fmt)=>{const c=COVERS[i%COVERS.length];return `<div class="cv" style="background:${c.bg}">${c.el}${fmt?`<span class="fmt">${fmt}</span>`:''}</div>`};
+
+/* barres */
+const statusHTML=`<span>9:41</span><div class="island"></div><div class="sicons"><svg width="18" height="12"><use href="#i-signal"/></svg><svg width="16" height="12"><use href="#i-wifi"/></svg><svg width="27" height="13"><use href="#i-batt"/></svg></div>`;
+document.querySelectorAll('[data-status]').forEach(e=>e.innerHTML=statusHTML);
+const TABS=[['i-disc','Collection'],['i-heart','Envies'],['i-search','Chercher'],['i-lists','Listes'],['i-gear','Réglages']];
+document.querySelectorAll('[data-tab]').forEach(e=>{const on=+e.dataset.tab;e.innerHTML=TABS.map((t,i)=>`<div class="tab ${i===on?'on':''}"><svg><use href="#${i===on&&i===1?'i-heart-f':t[0]}"/></svg>${t[1]}</div>`).join('')});
+
+/* grille */
+document.querySelectorAll('[data-grid]').forEach(g=>{const ids=g.dataset.grid.split(',').map(Number),f=g.dataset.fmt.split(','),t=g.dataset.t.split('|'),a=g.dataset.a.split('|');
+  g.innerHTML=ids.map((id,k)=>`<div class="gi">${cover(id,f[k])}<div class="t">${t[k]}</div><div class="a">${a[k]}</div></div>`).join('')});
+document.querySelectorAll('[data-hrow]').forEach(g=>{const ids=g.dataset.hrow.split(',').map(Number),t=g.dataset.t.split('|'),a=g.dataset.a.split('|');
+  g.innerHTML=ids.map((id,k)=>`<div class="it gi">${cover(id)}<div class="t">${t[k]}</div><div class="a">${a[k]}</div></div>`).join('')});
+
+/* bac */
+(function(){const c=document.getElementById('crate');let h='';
+  const backs=[12,6,3,10,4,9];
+  backs.forEach((id,k)=>{const n=backs.length-k;const w=250-n*6;const top=118-n*17;
+    h+=`<div class="back" style="width:${w}px;top:${top}px;margin-left:${-w/2}px;z-index:${k+1};transform:rotateX(${8+n*5}deg);filter:brightness(${1-n*0.07})">${cover(id)}</div>`});
+  h+=`<div class="divider">L</div>`;
+  h+=`<div class="front">${cover(0)}</div><div class="lip"><div class="hole"></div></div>`;
+  h+=`<div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>`<span class="${l==='L'?'on':('QXYZ'.includes(l)?'dim':'')}">${l}</span>`).join('')}</div>`;
+  c.innerHTML=h})();
+
+/* fiche (clair + sombre) */
+document.querySelectorAll('[data-fiche]').forEach(p=>{const dark=p.classList.contains('dark');
+  const dom='#1F3557';
+  p.innerHTML=`<div class="status" data-s2>${statusHTML}</div>
+  <div class="hero" style="background:linear-gradient(180deg,${dom} 0%,${dom} 40%,color-mix(in srgb,${dom} 50%,var(--paper)) 64%,var(--paper) 100%)"></div>
+  <div class="grooves" style="width:560px;height:560px;left:-84px;top:-150px;--ink:#fff;opacity:.5"></div>
+  <div class="body">
+    <div class="nav" style="position:relative;z-index:3"><div class="cbtn glass"><svg><use href="#i-chev-l"/></svg></div><div class="grp"><div class="cbtn glass"><svg><use href="#i-share"/></svg></div><div class="cbtn glass"><svg><use href="#i-more"/></svg></div></div></div>
+    <div class="dcover" style="--glow:${dark?'rgba(31,53,87,.95)':'rgba(15,30,55,.75)'}">${cover(0)}</div>
+    <div class="dtitle"><h2>Marées Lentes</h2><div class="ar">Les Horizons Bleus<svg><use href="#i-chev-r"/></svg></div>
+      <div class="dmeta"><span class="tag">1974</span><span class="tag">France</span><span class="tag">Vinyle LP</span><span class="ticket">EST 2214</span></div></div>
+    <div class="actions"><div class="btn ink"><svg><use href="#i-check"/></svg>Dans ma collection</div><div class="btn ghost" style="flex:.62"><svg style="color:var(--want)"><use href="#i-heart"/></svg>Envie</div></div>
+    <div class="card market">
+      <div class="row"><div><div class="muted" style="margin-bottom:6px">Prix le plus bas sur Discogs</div><div class="price">18,50<small> €</small></div></div>
+        <div style="text-align:right"><div style="font-weight:600;font-size:15px">37 en vente</div><div style="color:var(--accent);font-size:14px;font-weight:500;margin-top:3px;display:flex;align-items:center;gap:2px;justify-content:flex-end">Voir les offres<svg width="13" height="13"><use href="#i-chev-r"/></svg></div></div></div>
+      <div class="ladder">
+        <div><b>42 €</b><i style="height:30px"></i>M</div><div class="on"><b>31 €</b><i style="height:23px"></i>NM</div><div><b>22 €</b><i style="height:16px"></i>VG+</div><div><b>14 €</b><i style="height:10px"></i>VG</div><div><b>7 €</b><i style="height:5px"></i>G</div>
+      </div>
+    </div>
+    <div class="card comm"><div><b>2 841</b><span>l'ont</span></div><div><b>1 106</b><span>le veulent</span></div><div><b>4,6 <svg width="14" height="14" style="color:var(--label);vertical-align:-1px"><use href="#i-star"/></svg></b><span>512 notes</span></div></div>
+  </div>
+  <div class="tabbar" data-tab="0"></div>`;
+  const t=p.querySelector('[data-tab]');const on=0;t.innerHTML=TABS.map((x,i)=>`<div class="tab ${i===on?'on':''}"><svg><use href="#${x[0]}"/></svg>${x[1]}</div>`).join('');
+});
+
+/* envies */
+(function(){const W=[
+ [13,'Rose Néon','Clara Vey','CV-003','14 €','8 offres',true],
+ [14,'Horizon Bas','Trio Ostinato','TO 118','22 €','3 offres',false],
+ [15,'Été Indien','Kubik','KBK 7701','9 €','21 offres',true],
+ [11,'Courant Froid','Les Rivages','RVG-12','—','aucune offre',false],
+ [2,'Fugue n° 4','Ensemble Paral','EP 4004','36 €','2 offres',false],
+ [8,'Néant Doux','Saïd Manar','SM 09','17 €','5 offres',false]];
+ document.getElementById('wish').innerHTML=W.map(w=>`<div class="card wrow">${cover(w[0])}<div class="mid"><div class="t">${w[6]?'<span class="newdot"></span>':''}${w[1]}</div><div class="a">${w[2]}</div><span class="ticket">${w[3]}</span></div>
+  <div class="pt ${w[4]==='—'?'none':''}"><div class="p">${w[4]==='—'?'—':'dès '+w[4]}</div><div class="o">${w[5]}</div></div></div>`).join('')})();
+
+/* listes */
+(function(){const L=[['Dimanche matin',[4,7,0],'12 disques','#F3E3D3'],['Pressages originaux',[3,5,11],'27 disques','#DCE2F5'],['À prêter',[9,1,14],'4 disques','#E3EEDD'],['Bandes originales',[6,10,13],'9 disques','#F5DDE3']];
+ let h=L.map(l=>`<div class="card lcard"><div class="fan">
+   <div style="position:absolute;left:50%;top:0;width:92px;margin-left:-46px;height:0"></div>
+   ${l[1].map((id,k)=>`<div class="cv-wrap" style="position:absolute;width:88px;left:50%;top:${k===1?4:14}px;margin-left:-44px;transform:translateX(${(k-1)*34}px) rotate(${(k-1)*9}deg);z-index:${k===1?3:1}">${cover(id)}</div>`).join('')}
+ </div><h4>${l[0]}</h4><p>${l[2]}</p></div>`).join('');
+ h+=`<div class="card lcard new"><svg><use href="#i-plus"/></svg>Nouvelle liste</div>`;
+ document.getElementById('lists').innerHTML=h})();
+</script>
+</body>
+</html>
